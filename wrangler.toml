@@ -13,6 +13,13 @@ invocation_logs = true
 [ai]
 binding = "AI"
 
+# Per-IP limit on oracle calls that reach inference (cached remarks are free).
+# Counted separately in each Cloudflare location; no dashboard setup needed.
+[[ratelimits]]
+name = "ORACLE_LIMITER"
+namespace_id = "7301"
+simple = { limit = 10, period = 60 }
+
 [assets]
 directory = "./public"
 binding = "ASSETS"
