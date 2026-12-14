@@ -240,7 +240,8 @@ test("rate limits inference per client address", async () => {
 });
 
 test("serves repeat requests from the cache without inference or rate limiting", async () => {
-  globalThis.caches = { default: new MemoryCache() };
+  const cache = new MemoryCache();
+  globalThis.caches = { open: async () => cache };
   let n = 0;
   const AI = fakeAI(() => ({ response: `Remark ${++n}` }));
   let limited = 0;
@@ -308,5 +309,37 @@ test("every drink on the menu can be found and prompted", async () => {
   assert.equal(new Set(ids).size, ids.length, "drink ids must be unique");
   for (const { input } of AI.calls) {
     assert.ok(input.messages[1].content.length < 600);
+  }
+});
+
+test("keys cached remarks on the site's own origin in a named cache", async () => {
+  const cache = new MemoryCache();
+  const opened = [];
+  globalThis.caches = { open: async (name) => { opened.push(name); return cache; } };
+  await call(post({ id: drink.id, mood: drink.moods[0] }));
+  assert.deepEqual(opened, ["oracle-v1"]);
+  const keys = [...cache.store.keys()];
+  assert.equal(keys.length, 1);
+  const key = new URL(keys[0]);
+  assert.equal(key.origin, ORIGIN);
+  assert.match(key.pathname, new RegExp(`^/__oracle-cache/v1/${drink.id}/${drink.moods[0]}/[0-9]+$`));
+});
+
+test("a failing cache falls through to inference instead of an error", async () => {
+  const broken = cache => ({ default: cache, open: async () => cache });
+  const failures = {
+    open: { open: async () => { throw new Error("no cache here"); } },
+    match: broken({ match: async () => { throw new Error("match failed"); }, put: async () => {} }),
+    body: broken({ match: async () => new Response("not json"), put: async () => {} }),
+    shape: broken({ match: async () => Response.json({ nope: 1 }), put: async () => {} }),
+    put: broken({ match: async () => undefined, put: () => { throw new Error("put failed"); } })
+  };
+  for (const [name, stub] of Object.entries(failures)) {
+    globalThis.caches = stub;
+    const AI = fakeAI({ response: "Still here." });
+    const { status, data } = await call(post({ id: drink.id }), { AI });
+    assert.equal(status, 200, name);
+    assert.deepEqual(data, { utterance: "Still here." }, name);
+    assert.equal(AI.calls.length, 1, name);
   }
 });

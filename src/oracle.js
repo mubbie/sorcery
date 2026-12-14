@@ -21,6 +21,7 @@ export const MAX_UTTERANCE_CHARS = 400;
 // drinks do not cost an inference call on every click.
 export const CACHE_VARIANTS = 3;
 export const CACHE_TTL_SECONDS = 86400;
+const CACHE_NAME = "oracle-v1";
 
 export const ERRORS = {
   confused: "The oracle is confused.",
@@ -97,14 +98,14 @@ export async function handleOracle(request, env, ctx) {
       mood = body.mood;
     }
 
-    const cache = typeof caches !== "undefined" ? caches.default : null;
     const slot = Math.floor(Math.random() * CACHE_VARIANTS);
-    const cacheKey = new Request(`https://oracle.cache/v1/${drink.id}/${mood}/${slot}`);
-    if (cache) {
-      const hit = await cache.match(cacheKey);
-      if (hit) {
-        return json(await hit.json());
-      }
+    // The Cache API only stores URLs on the zone the Worker runs on, so the key
+    // lives under this site's own origin.
+    const cacheKey = new Request(new URL(`/__oracle-cache/v1/${drink.id}/${mood}/${slot}`, request.url));
+    const cache = await openCache();
+    const cached = await readCached(cache, cacheKey);
+    if (cached) {
+      return json(cached);
     }
 
     if (env.ORACLE_LIMITER) {
@@ -147,7 +148,7 @@ export async function handleOracle(request, env, ctx) {
       const stored = new Response(JSON.stringify(payload), {
         headers: { "content-type": "application/json", "cache-control": `public, max-age=${CACHE_TTL_SECONDS}` }
       });
-      const put = cache.put(cacheKey, stored).catch(err => console.error("handleOracle: cache put failed", err));
+      const put = Promise.resolve().then(() => cache.put(cacheKey, stored)).catch(err => console.error("handleOracle: cache put failed", err));
       if (ctx?.waitUntil) ctx.waitUntil(put); else await put;
     }
 
@@ -155,6 +156,31 @@ export async function handleOracle(request, env, ctx) {
   } catch (err) {
     console.error("handleOracle:", err);
     return json({ error: ERRORS.passedOut }, 500);
+  }
+}
+
+// A broken cache never costs a visitor their remark: any failure here falls
+// through to inference.
+async function openCache() {
+  if (typeof caches === "undefined") return null;
+  try {
+    return await caches.open(CACHE_NAME);
+  } catch (err) {
+    console.error("handleOracle: cache open failed", err);
+    return null;
+  }
+}
+
+async function readCached(cache, key) {
+  if (!cache) return null;
+  try {
+    const hit = await cache.match(key);
+    if (!hit) return null;
+    const payload = await hit.json();
+    return typeof payload?.utterance === "string" && payload.utterance ? { utterance: payload.utterance } : null;
+  } catch (err) {
+    console.error("handleOracle: cache read failed", err);
+    return null;
   }
 }
 
