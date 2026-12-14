@@ -1,6 +1,6 @@
 import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
 import worker from "../src/worker.js";
 import * as workerModule from "../src/worker.js";
 import { MAX_BODY_BYTES, CACHE_VARIANTS, cleanUtterance, rateLimitKey } from "../src/oracle.js";
@@ -445,4 +445,28 @@ test("API responses send HSTS and no deprecated policy features", async () => {
     assert.equal(response.headers.get("strict-transport-security"), PAGE_HEADERS["strict-transport-security"], String(response.status));
   }
   assert.doesNotMatch(PAGE_HEADERS["permissions-policy"], /interest-cohort/);
+});
+
+test("every self-hosted font ships with its notice and the OFL, under its own name", () => {
+  const css = readFileSync(new URL("../public/css/fonts.css", import.meta.url), "utf8");
+  const license = readFileSync(new URL("../public/fonts/OFL.txt", import.meta.url), "utf8");
+  assert.match(license, /SIL OPEN FONT LICENSE Version 1\.1 - 26 February 2007/);
+  assert.match(license, /TERMINATION\nThis license becomes null and void/);
+  assert.match(license, /Reserved Font Name 'Cinzel'/);
+  assert.match(license, /Reserved Font Name IM FELL English SC/);
+
+  const urls = [...css.matchAll(/url\(([^)]+)\)/g)].map(m => new URL(m[1], new URL("../public/css/", import.meta.url)));
+  assert.ok(urls.length >= 8);
+  for (const url of urls) {
+    assert.ok(existsSync(url), url.pathname);
+    const name = url.pathname.split("/").at(-1);
+    assert.ok(license.includes(name), `${name} is not listed in OFL.txt`);
+  }
+
+  // Modified (subset) fonts may not use a Reserved Font Name.
+  const stylesheets = ["fonts.css", "style.css", "404.css"]
+    .map(f => readFileSync(new URL(`../public/css/${f}`, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, ""));
+  for (const sheet of stylesheets) {
+    assert.doesNotMatch(sheet, /cinzel|fell/i);
+  }
 });

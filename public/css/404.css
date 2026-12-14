@@ -66,7 +66,7 @@ body::after {
 }
 
 .crest {
-  font-family: 'Cinzel Decorative', serif;
+  font-family: 'Sorcery Display', serif;
   font-size: 18px;
   color: var(--candle);
   letter-spacing: 1.5em;
@@ -79,7 +79,7 @@ body::after {
 }
 
 .chapter {
-  font-family: 'IM Fell English SC', serif;
+  font-family: 'Sorcery Old Style SC', serif;
   font-size: 14px;
   letter-spacing: 0.3em;
   color: var(--candle-deep);
@@ -130,7 +130,7 @@ h1 {
 
 .return-link {
   display: inline-block;
-  font-family: 'IM Fell English SC', serif;
+  font-family: 'Sorcery Old Style SC', serif;
   font-size: 13px;
   letter-spacing: 0.3em;
   text-transform: uppercase;

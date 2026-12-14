@@ -45,3 +45,6 @@ Spend caps, budget alerts and zone-wide WAF rate limiting rules are configured i
 the Cloudflare dashboard, not in this repository.
 
 Fonts are self-hosted from `public/fonts` under the SIL Open Font License 1.1.
+`public/fonts/OFL.txt` has the copyright notices and the license. Cinzel
+Decorative and IM FELL English have Reserved Font Names, so their subsets ship
+renamed as Sorcery Display and Sorcery Old Style.
