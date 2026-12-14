@@ -470,3 +470,16 @@ test("every self-hosted font ships with its notice and the OFL, under its own na
     assert.doesNotMatch(sheet, /cinzel|fell/i);
   }
 });
+
+test("only versioned font folders are cached as immutable", () => {
+  const css = readFileSync(new URL("../public/css/fonts.css", import.meta.url), "utf8");
+  for (const [, url] of css.matchAll(/url\(([^)]+)\)/g)) {
+    assert.match(url, /^\.\.\/fonts\/v\d+\/[\w-]+\.woff2$/, url);
+  }
+  const rules = readFileSync(new URL("../public/_headers", import.meta.url), "utf8");
+  const immutable = rules.split(/\n(?=\/)/).filter(b => /immutable/.test(b)).map(b => b.split("\n")[0]);
+  assert.ok(immutable.length > 0);
+  for (const path of immutable) {
+    assert.match(path, /^\/fonts\/v\d+\/\*$/, path);
+  }
+});

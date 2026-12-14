@@ -1,4 +1,4 @@
-Fonts in this folder
+Fonts in this folder (the font files are in v1/)
 
 All of these fonts are licensed under the SIL Open Font License, Version 1.1,
 copied in full below. Each file is the Latin subset that Google Fonts serves.
