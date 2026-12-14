@@ -30,9 +30,11 @@ optional). The prompt is built from the drink data bundled into the Worker, so
 no visitor text reaches the model. The Worker also:
 
 - accepts only same-origin `POST` requests with a JSON body of at most 4 KB;
-- keeps up to three remarks per drink and mood in the edge cache for a day;
-- limits each IP address to 10 uncached calls a minute per Cloudflare location
-  (`ORACLE_LIMITER` in `wrangler.toml`);
+- keeps up to three remarks per drink and mood in the edge cache for a day
+  (only the moods each drink is listed under, 130 pairs in all);
+- limits each IP address (IPv6: each /64) to 10 uncached calls a minute per
+  Cloudflare location (`ORACLE_LIMITER` in `wrangler.toml`), and all visitors
+  together to 60 a minute per location (`ORACLE_BURST_LIMITER`);
 - gives up on inference after 15 seconds.
 
 Spend caps, budget alerts and zone-wide WAF rate limiting rules are configured in

@@ -390,3 +390,35 @@ test("rate limits IPv6 clients by their /64", async () => {
   }
   assert.equal(rateLimitKey(null), "unknown");
 });
+
+test("caps uncached calls from all clients together", async () => {
+  const order = [];
+  let perIp = true;
+  let burst = true;
+  const ORACLE_LIMITER = { async limit({ key }) { order.push("ip:" + key); return { success: perIp }; } };
+  const ORACLE_BURST_LIMITER = { async limit({ key }) { order.push("all:" + key); return { success: burst }; } };
+  const AI = fakeAI();
+  const env = { AI, ORACLE_LIMITER, ORACLE_BURST_LIMITER };
+  const request = () => post({ id: drink.id }, { headers: { "cf-connecting-ip": "198.51.100.7" } });
+
+  assert.equal((await call(request(), env)).status, 200);
+  burst = false;
+  const capped = await call(request(), env);
+  assert.equal(capped.status, 429);
+  assert.equal(capped.response.headers.get("retry-after"), "60");
+  // A client over its own limit does not use up the shared allowance.
+  perIp = false;
+  assert.equal((await call(request(), env)).status, 429);
+  assert.deepEqual(order, ["ip:198.51.100.7", "all:all", "ip:198.51.100.7", "all:all", "ip:198.51.100.7"]);
+  assert.equal(AI.calls.length, 1);
+});
+
+test("wrangler.toml gives each rate limiter its own namespace", () => {
+  const toml = readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8");
+  const limiters = toml.split("[[ratelimits]]").slice(1).map(block => ({
+    name: block.match(/^name\s*=\s*"([^"]+)"/m)?.[1],
+    namespace: block.match(/^namespace_id\s*=\s*"([^"]+)"/m)?.[1]
+  }));
+  assert.deepEqual(limiters.map(l => l.name).sort(), ["ORACLE_BURST_LIMITER", "ORACLE_LIMITER"]);
+  assert.equal(new Set(limiters.map(l => l.namespace)).size, limiters.length);
+});

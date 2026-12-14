@@ -20,6 +20,14 @@ name = "ORACLE_LIMITER"
 namespace_id = "7301"
 simple = { limit = 10, period = 60 }
 
+# Limit on uncached oracle calls from all visitors together, also per location.
+# Normal use is far below this; it stops a spread-out burst from many addresses.
+# namespace_id must differ from ORACLE_LIMITER's or the two share one counter.
+[[ratelimits]]
+name = "ORACLE_BURST_LIMITER"
+namespace_id = "7302"
+simple = { limit = 60, period = 60 }
+
 [assets]
 directory = "./public"
 binding = "ASSETS"

@@ -119,6 +119,15 @@ export async function handleOracle(request, env, ctx) {
       }
     }
 
+    // A cap on uncached calls from everyone together, against many addresses
+    // at once.
+    if (env.ORACLE_BURST_LIMITER) {
+      const { success } = await env.ORACLE_BURST_LIMITER.limit({ key: "all" });
+      if (!success) {
+        return json({ error: ERRORS.busy }, 429, { "retry-after": "60" });
+      }
+    }
+
     let result;
     try {
       result = await withTimeout(env.AI.run(ORACLE_MODEL, {
