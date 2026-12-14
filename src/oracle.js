@@ -319,11 +319,25 @@ function extractText(result) {
 
 const QUOTE_PAIRS = { '"': '"”', "“": "”\"", "'": "'’", "‘": "’'" };
 
+// Where the quote opening the text closes, or -1. Only a remark that is one
+// quotation from start to end is unwrapped: '"First." "Second."' is two.
+// An apostrophe between letters (you're) does not close a single quote.
+function closingQuoteIndex(text) {
+  const closers = QUOTE_PAIRS[text[0]];
+  if (!closers) return -1;
+  for (let i = 1; i < text.length; i++) {
+    if (!closers.includes(text[i])) continue;
+    if ("'’".includes(text[i]) && /\p{L}/u.test(text[i - 1]) && /\p{L}/u.test(text[i + 1] ?? "")) continue;
+    return i;
+  }
+  return -1;
+}
+
 // The page wraps the remark in its own decorative quotes, so strip any the
 // model adds, and keep the remark to a couple of sentences.
 export function cleanUtterance(text) {
   let utterance = String(text).replace(/\s+/g, " ").trim();
-  while (utterance.length > 1 && QUOTE_PAIRS[utterance[0]]?.includes(utterance.at(-1))) {
+  while (utterance.length > 1 && closingQuoteIndex(utterance) === utterance.length - 1) {
     utterance = utterance.slice(1, -1).trim();
   }
   if (utterance.length > MAX_UTTERANCE_CHARS) {

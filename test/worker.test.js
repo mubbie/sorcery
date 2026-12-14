@@ -189,6 +189,12 @@ test("keeps remarks short", () => {
   assert.equal(cleanUtterance('  "Two\n\nlines."  '), "Two lines.");
   assert.equal(cleanUtterance("You're 'fine'"), "You're 'fine'");
   assert.equal(cleanUtterance("'Tis the season.\""), "'Tis the season.\"");
+  // Two quoted sentences keep their quotes rather than losing the outer pair.
+  assert.equal(cleanUtterance('"First." "Second."'), '"First." "Second."');
+  assert.equal(cleanUtterance("“First.” “Second.”"), "“First.” “Second.”");
+  assert.equal(cleanUtterance("'You're fine, aren't you'"), "You're fine, aren't you");
+  assert.equal(cleanUtterance("‘One.’ ‘Two.’"), "‘One.’ ‘Two.’");
+  assert.equal(cleanUtterance('"\'Nested\'"'), "Nested");
 });
 
 test("errors from inference do not leak details", async () => {
