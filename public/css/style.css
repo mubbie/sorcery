@@ -97,7 +97,7 @@ body::after {
    4. Header
    ═══════════════════════════════════════ */
 .crest {
-  font-family: 'Cinzel Decorative', serif;
+  font-family: 'Sorcery Display', serif;
   font-size: 18px;
   color: var(--candle);
   letter-spacing: 1.5em;
@@ -110,7 +110,7 @@ body::after {
 }
 
 h1 {
-  font-family: 'Cinzel Decorative', serif;
+  font-family: 'Sorcery Display', serif;
   font-weight: 900;
   font-size: clamp(56px, 10vw, 96px);
   letter-spacing: 0.12em;
@@ -123,7 +123,7 @@ h1 {
 }
 
 .subtitle {
-  font-family: 'IM Fell English', serif;
+  font-family: 'Sorcery Old Style', serif;
   font-style: italic;
   font-size: 20px;
   color: var(--bone);
@@ -162,7 +162,7 @@ h1 {
   background: linear-gradient(to right, transparent, var(--line-strong), transparent);
 }
 .section-title span {
-  font-family: 'IM Fell English SC', serif;
+  font-family: 'Sorcery Old Style SC', serif;
   font-size: 14px;
   letter-spacing: 0.3em;
   color: var(--candle-deep);
@@ -237,7 +237,7 @@ h1 {
 /* FIX #4: Disable ligatures on tier and mood names */
 .option--tier .tier-name {
   display: block;
-  font-family: 'Cinzel Decorative', serif;
+  font-family: 'Sorcery Display', serif;
   font-size: 13px;
   letter-spacing: 0.08em;
   color: var(--parchment);
@@ -246,7 +246,7 @@ h1 {
 }
 .option--tier .tier-hint {
   display: block;
-  font-family: 'IM Fell English', serif;
+  font-family: 'Sorcery Old Style', serif;
   font-style: italic;
   font-size: 13px;
   color: var(--parchment-dim);
@@ -269,7 +269,7 @@ h1 {
 /* FIX #4: Disable ligatures */
 .option--mood .mood-name {
   display: block;
-  font-family: 'Cinzel Decorative', serif;
+  font-family: 'Sorcery Display', serif;
   font-size: 11px;
   letter-spacing: 0.1em;
   color: var(--parchment);
@@ -279,7 +279,7 @@ h1 {
 /* FIX #3: nowrap on mood hints to prevent line-breaking */
 .option--mood .mood-hint {
   display: block;
-  font-family: 'IM Fell English', serif;
+  font-family: 'Sorcery Old Style', serif;
   font-style: italic;
   font-size: 12px;
   color: var(--parchment-dim);
@@ -291,7 +291,7 @@ h1 {
    7. Connective Text
    ═══════════════════════════════════════ */
 .connective {
-  font-family: 'IM Fell English', serif;
+  font-family: 'Sorcery Old Style', serif;
   font-style: italic;
   font-size: 16px;
   color: var(--parchment-dim);
@@ -301,11 +301,11 @@ h1 {
 /* ═══════════════════════════════════════
    8. Cast Button
    ═══════════════════════════════════════
-   FIX #2: Clean Cinzel Decorative 700, no text
+   FIX #2: Clean Sorcery Display 700, no text
    distortion, no text-shadow on the text itself. */
 #cast {
   display: inline-block;
-  font-family: 'Cinzel Decorative', serif;
+  font-family: 'Sorcery Display', serif;
   font-weight: 700;
   font-size: 16px;
   letter-spacing: 0.4em;
@@ -354,7 +354,7 @@ h1 {
    9. Prudence Mark + Footer
    ═══════════════════════════════════════ */
 .prudence {
-  font-family: 'IM Fell English SC', serif;
+  font-family: 'Sorcery Old Style SC', serif;
   font-size: 12px;
   letter-spacing: 0.2em;
   color: var(--parchment-dim);
@@ -362,7 +362,7 @@ h1 {
   margin-top: 16px;
 }
 .footer {
-  font-family: 'IM Fell English', serif;
+  font-family: 'Sorcery Old Style', serif;
   font-style: italic;
   font-size: 13px;
   color: var(--parchment-dim);
@@ -427,7 +427,7 @@ h1 {
 }
 
 .divining-phrase {
-  font-family: 'IM Fell English', serif;
+  font-family: 'Sorcery Old Style', serif;
   font-style: italic;
   font-size: 22px;
   color: var(--candle);
@@ -494,7 +494,7 @@ h1 {
 
 /* Scroll content */
 .scroll-sigil {
-  font-family: 'Cinzel Decorative', serif;
+  font-family: 'Sorcery Display', serif;
   font-size: 24px;
   color: var(--candle);
   margin-bottom: 12px;
@@ -502,7 +502,7 @@ h1 {
 }
 
 .mystical-name {
-  font-family: 'Cinzel Decorative', serif;
+  font-family: 'Sorcery Display', serif;
   font-weight: 900;
   font-size: clamp(24px, 5vw, 36px);
   letter-spacing: 0.06em;
@@ -513,7 +513,7 @@ h1 {
 }
 
 .real-name {
-  font-family: 'IM Fell English', serif;
+  font-family: 'Sorcery Old Style', serif;
   font-style: italic;
   font-size: 18px;
   color: var(--candle-deep);
@@ -553,7 +553,7 @@ h1 {
 
 /* Section labels in scroll */
 .scroll-label {
-  font-family: 'IM Fell English SC', serif;
+  font-family: 'Sorcery Old Style SC', serif;
   font-size: 14px;
   letter-spacing: 0.3em;
   color: var(--candle-deep);
@@ -575,7 +575,7 @@ h1 {
 }
 .reagents li:last-child { border-bottom: none; }
 .reagent-amount {
-  font-family: 'IM Fell English', serif;
+  font-family: 'Sorcery Old Style', serif;
   font-style: italic;
   font-size: 17px;
   color: var(--candle-deep);
@@ -615,7 +615,7 @@ h1 {
   top: 14px;
   width: 36px;
   text-align: right;
-  font-family: 'Cinzel Decorative', serif;
+  font-family: 'Sorcery Display', serif;
   font-weight: 700;
   font-size: 14px;
   color: var(--candle);
@@ -633,7 +633,7 @@ h1 {
   margin: 0 auto 32px;
 }
 .vessel-cell-label {
-  font-family: 'IM Fell English SC', serif;
+  font-family: 'Sorcery Old Style SC', serif;
   font-size: 11px;
   letter-spacing: 0.3em;
   color: var(--candle);
@@ -663,7 +663,7 @@ h1 {
   text-align: center;
 }
 .omen::first-letter {
-  font-family: 'Cinzel Decorative', serif;
+  font-family: 'Sorcery Display', serif;
   font-weight: 900;
   font-size: 48px;
   float: left;
@@ -678,7 +678,7 @@ h1 {
   margin-bottom: 32px;
 }
 .cost-mark-label {
-  font-family: 'IM Fell English SC', serif;
+  font-family: 'Sorcery Old Style SC', serif;
   letter-spacing: 0.3em;
   color: var(--candle-deep);
   font-size: 14px;
@@ -695,15 +695,17 @@ h1 {
    ═══════════════════════════════════════ */
 .oracle-section { margin: 32px 0; }
 .oracle-label {
-  font-family: 'IM Fell English SC', serif;
+  font-family: 'Sorcery Old Style SC', serif;
   font-size: 13px;
   letter-spacing: 0.35em;
   color: var(--candle);
   margin-bottom: 16px;
 }
+/* Focus moves here while the oracle answers; it is not interactive. */
+.oracle-label:focus { outline: none; }
 
 #oracle-btn {
-  font-family: 'Cinzel Decorative', serif;
+  font-family: 'Sorcery Display', serif;
   font-weight: 700;
   font-size: 13px;
   letter-spacing: 0.3em;
@@ -740,7 +742,7 @@ h1 {
   display: block;
 }
 .oracle-loading-phrase {
-  font-family: 'IM Fell English', serif;
+  font-family: 'Sorcery Old Style', serif;
   font-style: italic;
   font-size: 15px;
   color: var(--candle-deep);
@@ -750,7 +752,6 @@ h1 {
 }
 
 .oracle-panel {
-  display: none;
   max-width: 540px;
   margin: 16px auto 0;
   padding: 24px 32px;
@@ -765,11 +766,13 @@ h1 {
   text-align: center;
   position: relative;
 }
-.oracle-panel.active { display: block; }
+/* The panel and error box stay rendered while empty so screen readers
+   already know them as live regions when text arrives. */
+.oracle-panel:not(.active) { margin: 0; padding: 0; animation: none; }
 
 .oracle-quote-open,
 .oracle-quote-close {
-  font-family: 'Cinzel Decorative', serif;
+  font-family: 'Sorcery Display', serif;
   font-style: normal;
   font-size: 36px;
   color: var(--candle);
@@ -786,24 +789,37 @@ h1 {
 }
 
 .oracle-error {
-  display: none;
   max-width: 540px;
   margin: 16px auto 0;
   padding: 24px 28px;
   border-left: 2px solid var(--blood);
-  font-family: 'IM Fell English', serif;
+  font-family: 'Sorcery Old Style', serif;
   font-style: italic;
   font-size: 16px;
   color: var(--ember);
   text-align: center;
 }
-.oracle-error.active { display: block; }
+.oracle-error:not(.active) { margin: 0; padding: 0; border: 0; }
+
+.cast-error {
+  max-width: 540px;
+  margin: 24px auto 0;
+  font-family: 'Sorcery Old Style', serif;
+  font-style: italic;
+  font-size: 16px;
+  color: var(--ember);
+  text-align: center;
+}
+.cast-error:empty { margin: 0; }
+
+/* Focus moves here when a drink appears; it is not interactive. */
+.mystical-name:focus { outline: none; }
 
 /* ═══════════════════════════════════════
    14. Reset Button
    ═══════════════════════════════════════ */
 #reset-btn {
-  font-family: 'IM Fell English SC', serif;
+  font-family: 'Sorcery Old Style SC', serif;
   font-size: 13px;
   letter-spacing: 0.3em;
   text-transform: uppercase;
@@ -838,7 +854,7 @@ h1 {
   margin-top: 8px;
 }
 #share-btn {
-  font-family: 'IM Fell English SC', serif;
+  font-family: 'Sorcery Old Style SC', serif;
   font-size: 12px;
   letter-spacing: 0.2em;
   text-transform: uppercase;

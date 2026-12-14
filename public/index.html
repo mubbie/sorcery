@@ -32,10 +32,8 @@
 <meta name="twitter:image" content="https://sorcery.lol/og.png">
 <meta name="twitter:image:alt" content="Sorcery — Conjure thyself a stiff drink">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
 <main class="chamber">
@@ -57,7 +55,7 @@
       <label class="option option--tier" data-tier="tavern">
         <input type="radio" name="tier" value="tavern">
         <figure>
-          <img src="assets/bottle-tavern.svg" alt="Tavern Brew" class="bottle">
+          <img src="/assets/bottle-tavern.svg" alt="Tavern Brew" class="bottle">
           <figcaption>
             <span class="tier-name">Tavern Brew</span>
             <span class="tier-hint">a few coppers, well-spent</span>
@@ -68,7 +66,7 @@
       <label class="option option--tier" data-tier="merchant">
         <input type="radio" name="tier" value="merchant">
         <figure>
-          <img src="assets/bottle-merchant.svg" alt="Merchant's Reserve" class="bottle">
+          <img src="/assets/bottle-merchant.svg" alt="Merchant's Reserve" class="bottle">
           <figcaption>
             <span class="tier-name">Merchant's Reserve</span>
             <span class="tier-hint">fair coin, fine craft</span>
@@ -79,7 +77,7 @@
       <label class="option option--tier" data-tier="alchemist">
         <input type="radio" name="tier" value="alchemist">
         <figure>
-          <img src="assets/bottle-alchemist.svg" alt="Alchemist's Cabinet" class="bottle">
+          <img src="/assets/bottle-alchemist.svg" alt="Alchemist's Cabinet" class="bottle">
           <figcaption>
             <span class="tier-name">Alchemist's Cabinet</span>
             <span class="tier-hint">a sovereign or three</span>
@@ -90,7 +88,7 @@
       <label class="option option--tier" data-tier="archmage">
         <input type="radio" name="tier" value="archmage">
         <figure>
-          <img src="assets/bottle-archmage.svg" alt="Archmage's Vault" class="bottle">
+          <img src="/assets/bottle-archmage.svg" alt="Archmage's Vault" class="bottle">
           <figcaption>
             <span class="tier-name">Archmage's Vault</span>
             <span class="tier-hint">price spoken in whispers</span>
@@ -111,7 +109,7 @@
       <label class="option option--mood">
         <input type="radio" name="mood" value="brooding">
         <figure>
-          <img src="assets/phial-brooding.svg" alt="Brooding" class="phial">
+          <img src="/assets/phial-brooding.svg" alt="Brooding" class="phial">
           <figcaption>
             <span class="mood-name">Brooding</span>
             <span class="mood-hint">smoke &amp; shadow</span>
@@ -122,7 +120,7 @@
       <label class="option option--mood">
         <input type="radio" name="mood" value="celebratory">
         <figure>
-          <img src="assets/phial-celebratory.svg" alt="Celebratory" class="phial">
+          <img src="/assets/phial-celebratory.svg" alt="Celebratory" class="phial">
           <figcaption>
             <span class="mood-name">Celebratory</span>
             <span class="mood-hint">effervescent</span>
@@ -133,7 +131,7 @@
       <label class="option option--mood">
         <input type="radio" name="mood" value="contemplative">
         <figure>
-          <img src="assets/phial-contemplative.svg" alt="Contemplative" class="phial">
+          <img src="/assets/phial-contemplative.svg" alt="Contemplative" class="phial">
           <figcaption>
             <span class="mood-name">Contemplative</span>
             <span class="mood-hint">slow &amp; deliberate</span>
@@ -144,7 +142,7 @@
       <label class="option option--mood">
         <input type="radio" name="mood" value="amorous">
         <figure>
-          <img src="assets/phial-amorous.svg" alt="Amorous" class="phial">
+          <img src="/assets/phial-amorous.svg" alt="Amorous" class="phial">
           <figcaption>
             <span class="mood-name">Amorous</span>
             <span class="mood-hint">sweet &amp; perilous</span>
@@ -155,7 +153,7 @@
       <label class="option option--mood">
         <input type="radio" name="mood" value="courageous">
         <figure>
-          <img src="assets/phial-courageous.svg" alt="Courageous" class="phial">
+          <img src="/assets/phial-courageous.svg" alt="Courageous" class="phial">
           <figcaption>
             <span class="mood-name">Courageous</span>
             <span class="mood-hint">fire in the belly</span>
@@ -166,7 +164,7 @@
       <label class="option option--mood">
         <input type="radio" name="mood" value="weary">
         <figure>
-          <img src="assets/phial-weary.svg" alt="Weary" class="phial">
+          <img src="/assets/phial-weary.svg" alt="Weary" class="phial">
           <figcaption>
             <span class="mood-name">Weary</span>
             <span class="mood-hint">balm for long roads</span>
@@ -174,6 +172,8 @@
         </figure>
       </label>
     </fieldset>
+
+    <p class="cast-error" id="cast-error" role="alert"></p>
 
     <button id="cast" type="button" disabled><span class="sigil-fleur">&#9876;</span> Consult the Sorcerer <span class="sigil-fleur">&#9876;</span></button>
 
@@ -189,13 +189,13 @@
   </section>
 
   <!-- STATE: RESULT -->
-  <section id="state-result" class="state" aria-live="polite">
+  <section id="state-result" class="state" aria-labelledby="r-mystical">
     <div class="scroll">
       <div class="corner-tr"></div>
       <div class="corner-bl"></div>
 
       <div class="scroll-sigil" aria-hidden="true">&#9876;</div>
-      <h2 class="mystical-name" id="r-mystical"></h2>
+      <h2 class="mystical-name" id="r-mystical" tabindex="-1"></h2>
       <p class="real-name" id="r-real"></p>
       <p class="result-tagline" id="r-tagline"></p>
 
@@ -228,13 +228,13 @@
 
       <!-- Oracle Section -->
       <div class="oracle-section" id="oracle-section">
-        <p class="oracle-label">&mdash; The Drunken Oracle speaks &mdash;</p>
+        <p class="oracle-label" id="oracle-label" tabindex="-1">&mdash; The Drunken Oracle speaks &mdash;</p>
         <button id="oracle-btn" type="button">Rouse the Drunken Oracle</button>
         <div class="oracle-loading" id="oracle-loading">
           <p class="oracle-loading-phrase" id="oracle-loading-phrase"></p>
         </div>
-        <div class="oracle-panel" id="oracle-panel"></div>
-        <div class="oracle-error" id="oracle-error"></div>
+        <div class="oracle-panel" id="oracle-panel" aria-live="polite"></div>
+        <div class="oracle-error" id="oracle-error" role="alert"></div>
       </div>
 
       <div class="result-actions">
@@ -246,6 +246,6 @@
 
 </main>
 
-<script type="module" src="js/app.js"></script>
+<script type="module" src="/js/app.js"></script>
 </body>
 </html>

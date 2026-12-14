@@ -2,6 +2,11 @@ name = "sorcery"
 main = "src/worker.js"
 compatibility_date = "2024-11-01"
 
+# The site is served on sorcery.lol, a custom domain attached in the Cloudflare
+# dashboard. The Cache API does nothing on *.workers.dev, so leaving that URL
+# on would let every oracle call there skip the cache and cost inference.
+workers_dev = false
+
 [observability]
 enabled = true
 head_sampling_rate = 1
@@ -12,6 +17,21 @@ invocation_logs = true
 
 [ai]
 binding = "AI"
+
+# Per-IP limit on oracle calls that reach inference (cached remarks are free).
+# Counted separately in each Cloudflare location; no dashboard setup needed.
+[[ratelimits]]
+name = "ORACLE_LIMITER"
+namespace_id = "7301"
+simple = { limit = 10, period = 60 }
+
+# Limit on uncached oracle calls from all visitors together, also per location.
+# Normal use is far below this; it stops a spread-out burst from many addresses.
+# namespace_id must differ from ORACLE_LIMITER's or the two share one counter.
+[[ratelimits]]
+name = "ORACLE_BURST_LIMITER"
+namespace_id = "7302"
+simple = { limit = 60, period = 60 }
 
 [assets]
 directory = "./public"

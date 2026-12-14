@@ -1,12 +1,15 @@
 /* Sorcery — Static divination flow */
 
 import { esc, sleep } from './helpers.js';
-import { getCocktails } from './data.js';
+import { loadCocktails } from './data.js';
 import { resetOracle } from './oracle.js';
 
 let lastShownId = null;
 let currentCocktail = null;
+let currentMood = null;
 let phraseInterval = null;
+let phraseTimeout = null;
+let casting = false;
 
 const RUNES = ['🜀','🜂','🜄','🜔','🜛','🜚','🜻','🝔','♃','♄','☿','♆'];
 
@@ -21,6 +24,32 @@ let phraseIndex = 0;
 
 export function getCurrentCocktail() {
   return currentCocktail;
+}
+
+// The mood the visitor chose, or null when they arrived on a drink link.
+export function getCurrentMood() {
+  return currentMood;
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+}
+
+export const MENU_UNAVAILABLE = 'The library of a thousand nights is sealed for now. Try again in a moment.';
+
+let castErrorTimer = null;
+
+// #cast-error is a live region that stays in the page. Its section may only
+// just have been shown, so the text goes in a moment later, once screen
+// readers have caught up, to be sure it is announced.
+export function showCastError(message) {
+  const el = document.getElementById('cast-error');
+  clearTimeout(castErrorTimer);
+  castErrorTimer = null;
+  el.textContent = '';
+  if (message) {
+    castErrorTimer = setTimeout(() => { el.textContent = message; }, 100);
+  }
 }
 
 export function initRuneRing() {
@@ -44,6 +73,7 @@ function transitionTo(state) {
 }
 
 function startPhraseCycle() {
+  stopPhraseCycle();
   const el = document.getElementById('divining-phrase');
   const runeRing = document.getElementById('rune-ring');
   phraseIndex = 0;
@@ -53,7 +83,7 @@ function startPhraseCycle() {
 
   phraseInterval = setInterval(() => {
     el.style.opacity = '0';
-    setTimeout(() => {
+    phraseTimeout = setTimeout(() => {
       phraseIndex = (phraseIndex + 1) % PHRASES.length;
       el.textContent = PHRASES[phraseIndex];
       el.style.opacity = '1';
@@ -63,7 +93,9 @@ function startPhraseCycle() {
 
 function stopPhraseCycle() {
   clearInterval(phraseInterval);
+  clearTimeout(phraseTimeout);
   phraseInterval = null;
+  phraseTimeout = null;
   document.getElementById('rune-ring').classList.remove('spinning');
 }
 
@@ -96,14 +128,17 @@ function renderCocktail(c) {
   url.search = '';
   url.searchParams.set('drink', c.id);
   window.history.replaceState(null, '', url);
+
+  // Move keyboard and screen reader focus to the new drink.
+  document.getElementById('r-mystical').focus();
 }
 
-export function handleDirectDrink(drinkId) {
-  const cocktails = getCocktails();
+export function handleDirectDrink(cocktails, drinkId) {
   const drink = cocktails.find(c => c.id === drinkId);
   if (!drink) return false;
 
   currentCocktail = drink;
+  currentMood = null;
   lastShownId = drink.id;
   transitionTo('result');
   renderCocktail(drink);
@@ -113,38 +148,58 @@ export function handleDirectDrink(drinkId) {
 export async function handleCast() {
   const tier = document.querySelector('input[name="tier"]:checked')?.value;
   const mood = document.querySelector('input[name="mood"]:checked')?.value;
-  if (!tier || !mood) return;
+  if (!tier || !mood || casting) return;
+  casting = true;
+  showCastError('');
 
   transitionTo('divining');
   startPhraseCycle();
 
-  const cocktails = getCocktails();
-  let candidates = cocktails.filter(c => c.tier === tier && c.moods.includes(mood));
+  try {
+    // The menu usually arrives long before the ritual ends; wait for both.
+    const [cocktails] = await Promise.all([loadCocktails(), sleep(3200 + Math.random() * 600)]);
 
-  if (candidates.length === 0) {
-    candidates = cocktails.filter(c => c.tier === tier);
+    let candidates = cocktails.filter(c => c.tier === tier && c.moods.includes(mood));
+
+    if (candidates.length === 0) {
+      candidates = cocktails.filter(c => c.tier === tier);
+    }
+    if (lastShownId && candidates.length > 1) {
+      candidates = candidates.filter(c => c.id !== lastShownId);
+    }
+    if (candidates.length === 0) {
+      throw new Error(`no drinks for ${tier}`);
+    }
+
+    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+    lastShownId = chosen.id;
+    currentCocktail = chosen;
+    currentMood = mood;
+
+    stopPhraseCycle();
+    transitionTo('result');
+    renderCocktail(chosen);
+  } catch (err) {
+    console.error('Divination failed:', err);
+    stopPhraseCycle();
+    transitionTo('inquiry');
+    showCastError(MENU_UNAVAILABLE);
+    document.getElementById('cast').focus();
+  } finally {
+    casting = false;
   }
-  if (lastShownId && candidates.length > 1) {
-    candidates = candidates.filter(c => c.id !== lastShownId);
-  }
-
-  const chosen = candidates[Math.floor(Math.random() * candidates.length)];
-  lastShownId = chosen.id;
-  currentCocktail = chosen;
-
-  await sleep(3200 + Math.random() * 600);
-
-  stopPhraseCycle();
-  transitionTo('result');
-  renderCocktail(chosen);
 }
 
 export function handleReset() {
   currentCocktail = null;
+  currentMood = null;
+  resetOracle();
+  showCastError('');
   document.querySelectorAll('input[name="tier"]').forEach(r => r.checked = false);
   document.querySelectorAll('input[name="mood"]').forEach(r => r.checked = false);
   document.getElementById('cast').disabled = true;
   transitionTo('inquiry');
   window.history.replaceState(null, '', window.location.pathname);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  document.querySelector('input[name="tier"]').focus({ preventScroll: true });
 }
