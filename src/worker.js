@@ -40,9 +40,14 @@ async function handleOracle(request, env) {
       return json({ error: "The oracle is confused." }, 400);
     }
 
-    const mystical = String(body.mystical_name || "").slice(0, 100);
-    const real = String(body.real_name || "").slice(0, 100);
-    const tagline = String(body.tagline || "").slice(0, 200);
+    if (typeof body?.mystical_name !== "string" || typeof body?.real_name !== "string" ||
+        (body.ingredients !== undefined && (!Array.isArray(body.ingredients) ||
+          body.ingredients.some(item => !item || typeof item !== "object" || Array.isArray(item))))) {
+      return json({ error: "Invalid cocktail payload." }, 400);
+    }
+
+    const mystical = body.mystical_name.trim().slice(0, 100);
+    const real = body.real_name.trim().slice(0, 100);
     const tier = String(body.tier || "").slice(0, 20);
     const mood = String(body.mood || "").slice(0, 20);
     const ingredients = Array.isArray(body.ingredients)
@@ -111,16 +116,13 @@ What do you say to them?`;
     } else if (result?.result?.response) {
       utterance = result.result.response;
     } else if (Array.isArray(result?.choices) && result.choices.length > 0) {
-      const msg = result.choices[0].message;
-      // gpt-oss-20b is a reasoning model: actual output may land in content,
-      // or the model may dump everything into reasoning_content.
-      utterance = msg?.content || msg?.reasoning_content || "";
+      utterance = result.choices[0]?.message?.content || "";
     } else if (result?.result && typeof result.result === "string") {
       utterance = result.result;
     }
 
 
-    utterance = utterance.trim();
+    utterance = typeof utterance === "string" ? utterance.trim() : "";
 
     if (!utterance) {
       return json({ error: "The oracle was silent — perhaps a sign." }, 502);
