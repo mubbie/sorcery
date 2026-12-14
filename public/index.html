@@ -173,6 +173,8 @@
       </label>
     </fieldset>
 
+    <p class="cast-error" id="cast-error" role="alert" hidden></p>
+
     <button id="cast" type="button" disabled><span class="sigil-fleur">&#9876;</span> Consult the Sorcerer <span class="sigil-fleur">&#9876;</span></button>
 
     <p class="prudence">IMBIBE WITH PRUDENCE &middot; XXI &amp; ABOVE</p>
@@ -187,13 +189,13 @@
   </section>
 
   <!-- STATE: RESULT -->
-  <section id="state-result" class="state" aria-live="polite">
+  <section id="state-result" class="state" aria-labelledby="r-mystical">
     <div class="scroll">
       <div class="corner-tr"></div>
       <div class="corner-bl"></div>
 
       <div class="scroll-sigil" aria-hidden="true">&#9876;</div>
-      <h2 class="mystical-name" id="r-mystical"></h2>
+      <h2 class="mystical-name" id="r-mystical" tabindex="-1"></h2>
       <p class="real-name" id="r-real"></p>
       <p class="result-tagline" id="r-tagline"></p>
 
@@ -231,8 +233,8 @@
         <div class="oracle-loading" id="oracle-loading">
           <p class="oracle-loading-phrase" id="oracle-loading-phrase"></p>
         </div>
-        <div class="oracle-panel" id="oracle-panel"></div>
-        <div class="oracle-error" id="oracle-error"></div>
+        <div class="oracle-panel" id="oracle-panel" aria-live="polite"></div>
+        <div class="oracle-error" id="oracle-error" role="alert"></div>
       </div>
 
       <div class="result-actions">
@@ -244,6 +246,6 @@
 
 </main>
 
-<script type="module" src="js/app.js"></script>
+<script type="module" src="/js/app.js"></script>
 </body>
 </html>

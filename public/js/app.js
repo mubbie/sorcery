@@ -18,16 +18,19 @@ document.querySelectorAll('input[name="tier"], input[name="mood"]').forEach(inpu
 document.getElementById('cast').addEventListener('click', handleCast);
 document.getElementById('oracle-btn').addEventListener('click', summonOracle);
 document.getElementById('reset-btn').addEventListener('click', handleReset);
-document.getElementById('share-btn').addEventListener('click', () => {
+document.getElementById('share-btn').addEventListener('click', async () => {
   const btn = document.getElementById('share-btn');
-  const original = btn.innerHTML;
-  navigator.clipboard.writeText(window.location.href).then(() => {
-    btn.textContent = 'Copied!';
-    setTimeout(() => btn.innerHTML = original, 1500);
-  }).catch(() => {
-    btn.textContent = 'Could not copy';
-    setTimeout(() => btn.innerHTML = original, 1500);
-  });
+  if (btn.dataset.label === undefined) btn.dataset.label = btn.innerHTML;
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(window.location.href);
+    copied = true;
+  } catch {
+    // Clipboard is missing (insecure context) or permission was refused.
+  }
+  btn.textContent = copied ? 'Copied!' : 'Could not copy';
+  clearTimeout(btn.resetTimer);
+  btn.resetTimer = setTimeout(() => { btn.innerHTML = btn.dataset.label; }, 1500);
 });
 
 /* Init */
@@ -36,12 +39,12 @@ initRuneRing();
 const VALID_TIERS = ['tavern', 'merchant', 'alchemist', 'archmage'];
 const VALID_MOODS = ['brooding', 'celebratory', 'contemplative', 'amorous', 'courageous', 'weary'];
 
-loadCocktails().then(() => {
+loadCocktails().then(cocktails => {
   const params = new URLSearchParams(window.location.search);
 
   // Direct drink link — skip everything, show the exact drink
   const drinkId = params.get('drink');
-  if (drinkId && handleDirectDrink(drinkId)) return;
+  if (drinkId && handleDirectDrink(cocktails, drinkId)) return;
 
   // Random or tier+mood selection
   const random = params.get('random');
