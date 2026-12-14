@@ -422,3 +422,8 @@ test("wrangler.toml gives each rate limiter its own namespace", () => {
   assert.deepEqual(limiters.map(l => l.name).sort(), ["ORACLE_BURST_LIMITER", "ORACLE_LIMITER"]);
   assert.equal(new Set(limiters.map(l => l.namespace)).size, limiters.length);
 });
+
+test("wrangler.toml turns off the workers.dev URL, where the oracle cache does not work", () => {
+  const toml = readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8");
+  assert.match(toml, /^workers_dev\s*=\s*false\s*$/m);
+});

@@ -37,6 +37,10 @@ no visitor text reaches the model. The Worker also:
   together to 60 a minute per location (`ORACLE_BURST_LIMITER`);
 - gives up on inference after 15 seconds.
 
+`workers_dev = false` turns off the `*.workers.dev` URL, where the Cache API
+does nothing. The `sorcery.lol` custom domain is attached in the Cloudflare
+dashboard, not in `wrangler.toml`.
+
 Spend caps, budget alerts and zone-wide WAF rate limiting rules are configured in
 the Cloudflare dashboard, not in this repository.
 
