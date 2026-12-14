@@ -4,6 +4,7 @@ import tavern from "../public/data/tavern.json" with { type: "json" };
 import merchant from "../public/data/merchant.json" with { type: "json" };
 import alchemist from "../public/data/alchemist.json" with { type: "json" };
 import archmage from "../public/data/archmage.json" with { type: "json" };
+import { PAGE_HEADERS } from "./headers.js";
 
 const ORACLE_MODEL = "@cf/meta/llama-3.1-8b-instruct";
 
@@ -44,10 +45,11 @@ const API_HEADERS = {
   "cache-control": "no-store",
   "x-content-type-options": "nosniff",
   "referrer-policy": "no-referrer",
-  "content-security-policy": "default-src 'none'; frame-ancestors 'none'"
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "strict-transport-security": PAGE_HEADERS["strict-transport-security"]
 };
 
-// Kept in step with the /* rule in public/_headers, which covers static assets.
+// Answers POST /api/drunken-oracle with { utterance } or { error }.
 export async function handleOracle(request, env, ctx) {
   try {
     if (!isSameOrigin(request)) {

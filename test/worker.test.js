@@ -427,3 +427,16 @@ test("wrangler.toml turns off the workers.dev URL, where the oracle cache does n
   const toml = readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8");
   assert.match(toml, /^workers_dev\s*=\s*false\s*$/m);
 });
+
+test("API responses send HSTS and no deprecated policy features", async () => {
+  const responses = [
+    (await call(post({ id: drink.id }))).response,
+    (await call(post({ id: "nope" }))).response,
+    await worker.fetch(new Request(URL_), {}),
+    await worker.fetch(new Request(ORIGIN + "/api/missing"), {})
+  ];
+  for (const response of responses) {
+    assert.equal(response.headers.get("strict-transport-security"), PAGE_HEADERS["strict-transport-security"], String(response.status));
+  }
+  assert.doesNotMatch(PAGE_HEADERS["permissions-policy"], /interest-cohort/);
+});
