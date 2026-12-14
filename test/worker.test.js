@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "../src/worker.js";
 import * as workerModule from "../src/worker.js";
-import { MAX_BODY_BYTES, CACHE_VARIANTS, cleanUtterance } from "../src/oracle.js";
+import { MAX_BODY_BYTES, CACHE_VARIANTS, cleanUtterance, rateLimitKey } from "../src/oracle.js";
 import { PAGE_HEADERS } from "../src/headers.js";
 
 const tavern = JSON.parse(readFileSync(new URL("../public/data/tavern.json", import.meta.url)));
@@ -363,4 +363,30 @@ test("uses only the moods a drink is listed under", async () => {
   for (const key of cache.store.keys()) {
     assert.ok(drink.moods.includes(key.split("/").at(-2)), key);
   }
+});
+
+test("rate limits IPv6 clients by their /64", async () => {
+  const keys = [];
+  const ORACLE_LIMITER = { async limit({ key }) { keys.push(key); return { success: true }; } };
+  for (const ip of ["2001:db8:1:2::1", "2001:db8:1:2:aaaa:bbbb:cccc:dddd", "2001:0DB8:0001:0002:ffff::9"]) {
+    await call(post({ id: drink.id }, { headers: { "cf-connecting-ip": ip } }), { ORACLE_LIMITER });
+  }
+  assert.deepEqual(keys, Array(3).fill("2001:db8:1:2::/64"));
+
+  const cases = {
+    "203.0.113.9": "203.0.113.9",
+    "::ffff:203.0.113.9": "203.0.113.9",
+    "::ffff:cb00:7109": "203.0.113.9",
+    "2001:db8::": "2001:db8:0:0::/64",
+    "::1": "0:0:0:0::/64",
+    "fe80::1%eth0": "fe80:0:0:0::/64",
+    "2001:db8:1:3::1": "2001:db8:1:3::/64",
+    "2001:db8::1::2": "2001:db8::1::2",
+    "": "unknown",
+    [undefined]: "unknown"
+  };
+  for (const [ip, expected] of Object.entries(cases)) {
+    assert.equal(rateLimitKey(ip === "undefined" ? undefined : ip), expected, ip);
+  }
+  assert.equal(rateLimitKey(null), "unknown");
 });

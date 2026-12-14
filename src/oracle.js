@@ -112,7 +112,7 @@ export async function handleOracle(request, env, ctx) {
     }
 
     if (env.ORACLE_LIMITER) {
-      const key = request.headers.get("cf-connecting-ip") || "unknown";
+      const key = rateLimitKey(request.headers.get("cf-connecting-ip"));
       const { success } = await env.ORACLE_LIMITER.limit({ key });
       if (!success) {
         return json({ error: ERRORS.busy }, 429, { "retry-after": "60" });
@@ -185,6 +185,41 @@ async function readCached(cache, key) {
     console.error("handleOracle: cache read failed", err);
     return null;
   }
+}
+
+// One visitor usually holds a whole IPv6 /64, so count IPv6 clients by their
+// /64 prefix. IPv4 addresses (including IPv4-mapped IPv6) are used as they are.
+export function rateLimitKey(ip) {
+  if (typeof ip !== "string" || !ip.trim()) return "unknown";
+  const address = ip.trim().toLowerCase().replace(/%.*$/, "");
+  if (!address.includes(":")) return address;
+  const groups = expandIPv6(address);
+  if (!groups) return address;
+  if (groups.slice(0, 5).every(g => g === 0) && groups[5] === 0xffff) {
+    return [groups[6] >> 8, groups[6] & 255, groups[7] >> 8, groups[7] & 255].join(".");
+  }
+  return groups.slice(0, 4).map(g => g.toString(16)).join(":") + "::/64";
+}
+
+// Returns the eight 16-bit groups of an IPv6 address, or null if it is not one.
+function expandIPv6(address) {
+  let text = address;
+  const v4 = text.match(/^(.*:)(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (v4) {
+    const octets = v4.slice(2).map(Number);
+    if (octets.some(o => o > 255)) return null;
+    text = v4[1] + ((octets[0] << 8) | octets[1]).toString(16) + ":" + ((octets[2] << 8) | octets[3]).toString(16);
+  }
+  const halves = text.split("::");
+  if (halves.length > 2) return null;
+  const parse = part => (part ? part.split(":") : []);
+  const head = parse(halves[0]);
+  const tail = halves.length === 2 ? parse(halves[1]) : [];
+  const missing = 8 - head.length - tail.length;
+  if (halves.length === 2 ? missing < 1 : missing !== 0) return null;
+  const groups = [...head, ...Array(halves.length === 2 ? missing : 0).fill("0"), ...tail];
+  if (!groups.every(g => /^[0-9a-f]{1,4}$/.test(g))) return null;
+  return groups.map(g => parseInt(g, 16));
 }
 
 // Browsers always send Origin on cross-origin POSTs; reject those so other
