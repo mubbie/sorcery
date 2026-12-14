@@ -34,10 +34,21 @@ function prefersReducedMotion() {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 }
 
-function showCastError(message) {
+export const MENU_UNAVAILABLE = 'The library of a thousand nights is sealed for now. Try again in a moment.';
+
+let castErrorTimer = null;
+
+// #cast-error is a live region that stays in the page. Its section may only
+// just have been shown, so the text goes in a moment later, once screen
+// readers have caught up, to be sure it is announced.
+export function showCastError(message) {
   const el = document.getElementById('cast-error');
-  el.textContent = message;
-  el.hidden = !message;
+  clearTimeout(castErrorTimer);
+  castErrorTimer = null;
+  el.textContent = '';
+  if (message) {
+    castErrorTimer = setTimeout(() => { el.textContent = message; }, 100);
+  }
 }
 
 export function initRuneRing() {
@@ -169,7 +180,7 @@ export async function handleCast() {
     console.error('Divination failed:', err);
     stopPhraseCycle();
     transitionTo('inquiry');
-    showCastError('The library of a thousand nights is sealed for now. Try again in a moment.');
+    showCastError(MENU_UNAVAILABLE);
     document.getElementById('cast').focus();
   } finally {
     casting = false;

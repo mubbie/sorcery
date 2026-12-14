@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import worker from "../src/worker.js";
 import * as workerModule from "../src/worker.js";
-import { MAX_BODY_BYTES, CACHE_VARIANTS, cleanUtterance, rateLimitKey } from "../src/oracle.js";
+import { MAX_BODY_BYTES, CACHE_VARIANTS, ERRORS, cleanUtterance, rateLimitKey } from "../src/oracle.js";
 import { PAGE_HEADERS } from "../src/headers.js";
 
 const tavern = JSON.parse(readFileSync(new URL("../public/data/tavern.json", import.meta.url)));
@@ -481,5 +481,14 @@ test("only versioned font folders are cached as immutable", () => {
   assert.ok(immutable.length > 0);
   for (const path of immutable) {
     assert.match(path, /^\/fonts\/v\d+\/\*$/, path);
+  }
+});
+
+test("the page shows every oracle error the worker can send", () => {
+  const page = readFileSync(new URL("../public/js/oracle.js", import.meta.url), "utf8");
+  const block = page.match(/const KNOWN_ORACLE_ERRORS = new Set\(\[([\s\S]*?)\]\);/)[1];
+  const known = new Set([...block.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(m => m[1]));
+  for (const message of Object.values(ERRORS)) {
+    assert.ok(known.has(message), message);
   }
 });

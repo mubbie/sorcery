@@ -701,6 +701,8 @@ h1 {
   color: var(--candle);
   margin-bottom: 16px;
 }
+/* Focus moves here while the oracle answers; it is not interactive. */
+.oracle-label:focus { outline: none; }
 
 #oracle-btn {
   font-family: 'Sorcery Display', serif;
@@ -750,7 +752,6 @@ h1 {
 }
 
 .oracle-panel {
-  display: none;
   max-width: 540px;
   margin: 16px auto 0;
   padding: 24px 32px;
@@ -765,7 +766,9 @@ h1 {
   text-align: center;
   position: relative;
 }
-.oracle-panel.active { display: block; }
+/* The panel and error box stay rendered while empty so screen readers
+   already know them as live regions when text arrives. */
+.oracle-panel:not(.active) { margin: 0; padding: 0; animation: none; }
 
 .oracle-quote-open,
 .oracle-quote-close {
@@ -786,7 +789,6 @@ h1 {
 }
 
 .oracle-error {
-  display: none;
   max-width: 540px;
   margin: 16px auto 0;
   padding: 24px 28px;
@@ -797,7 +799,7 @@ h1 {
   color: var(--ember);
   text-align: center;
 }
-.oracle-error.active { display: block; }
+.oracle-error:not(.active) { margin: 0; padding: 0; border: 0; }
 
 .cast-error {
   max-width: 540px;
@@ -808,7 +810,7 @@ h1 {
   color: var(--ember);
   text-align: center;
 }
-.cast-error[hidden] { display: none; }
+.cast-error:empty { margin: 0; }
 
 /* Focus moves here when a drink appears; it is not interactive. */
 .mystical-name:focus { outline: none; }
