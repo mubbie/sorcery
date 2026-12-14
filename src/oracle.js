@@ -90,12 +90,15 @@ export async function handleOracle(request, env, ctx) {
       return json({ error: ERRORS.unknown }, 400);
     }
 
+    // Only the moods a drink is listed under are used, which keeps the cache
+    // to 130 drink and mood pairs. The page only offers drinks for the chosen
+    // mood, so another valid mood falls back to the drink's first one.
     let mood = drink.moods[0];
     if (body.mood !== undefined && body.mood !== null && body.mood !== "") {
       if (typeof body.mood !== "string" || !MOODS.has(body.mood)) {
         return json({ error: ERRORS.invalid }, 400);
       }
-      mood = body.mood;
+      if (drink.moods.includes(body.mood)) mood = body.mood;
     }
 
     const slot = Math.floor(Math.random() * CACHE_VARIANTS);

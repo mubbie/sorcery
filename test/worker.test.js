@@ -7,7 +7,9 @@ import { MAX_BODY_BYTES, CACHE_VARIANTS, cleanUtterance } from "../src/oracle.js
 import { PAGE_HEADERS } from "../src/headers.js";
 
 const tavern = JSON.parse(readFileSync(new URL("../public/data/tavern.json", import.meta.url)));
-const drink = tavern[0];
+// A drink listed under more than one mood, so mood handling is visible.
+const drink = tavern.find(d => d.moods.length > 1);
+const MOOD = drink.moods.at(-1);
 const ORIGIN = "https://sorcery.test";
 const URL_ = ORIGIN + "/api/drunken-oracle";
 
@@ -57,13 +59,13 @@ test("the worker module exports only its fetch handler", () => {
 
 test("answers a known drink by id", async () => {
   const AI = fakeAI({ response: "Fine choice." });
-  const { status, data, response } = await call(post({ id: drink.id, mood: "weary" }), { AI });
+  const { status, data, response } = await call(post({ id: drink.id, mood: MOOD }), { AI });
   assert.equal(status, 200);
   assert.deepEqual(data, { utterance: "Fine choice." });
   assert.equal(AI.calls.length, 1);
   const prompt = AI.calls[0].input.messages[1].content;
   assert.match(prompt, new RegExp(drink.real_name));
-  assert.match(prompt, /Their budget: tavern\. Their mood: weary\./);
+  assert.match(prompt, new RegExp(`Their budget: tavern\\. Their mood: ${MOOD}\\.`));
   assert.equal(response.headers.get("cache-control"), "no-store");
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
   assert.match(response.headers.get("content-type"), /^application\/json/);
@@ -248,7 +250,7 @@ test("serves repeat requests from the cache without inference or rate limiting",
   const ORACLE_LIMITER = { async limit() { limited++; return { success: true }; } };
   const seen = new Set();
   for (let i = 0; i < 60; i++) {
-    const { status, data } = await call(post({ id: drink.id, mood: "weary" }), { AI, ORACLE_LIMITER });
+    const { status, data } = await call(post({ id: drink.id, mood: MOOD }), { AI, ORACLE_LIMITER });
     assert.equal(status, 200);
     seen.add(data.utterance);
   }
@@ -257,8 +259,9 @@ test("serves repeat requests from the cache without inference or rate limiting",
   assert.equal(seen.size, AI.calls.length);
 
   // A different mood is a different remark.
-  await call(post({ id: drink.id, mood: "amorous" }), { AI });
-  assert.match(AI.calls.at(-1).input.messages[1].content, /Their mood: amorous\./);
+  const other = drink.moods.find(m => m !== MOOD);
+  await call(post({ id: drink.id, mood: other }), { AI });
+  assert.match(AI.calls.at(-1).input.messages[1].content, new RegExp(`Their mood: ${other}\\.`));
 });
 
 test("unknown API routes and missing assets return 404 with security headers", async () => {
@@ -341,5 +344,23 @@ test("a failing cache falls through to inference instead of an error", async () 
     assert.equal(status, 200, name);
     assert.deepEqual(data, { utterance: "Still here." }, name);
     assert.equal(AI.calls.length, 1, name);
+  }
+});
+
+test("uses only the moods a drink is listed under", async () => {
+  const cache = new MemoryCache();
+  globalThis.caches = { open: async () => cache };
+  const AI = fakeAI();
+  const moods = ["brooding", "celebratory", "contemplative", "amorous", "courageous", "weary"];
+  for (const mood of moods) {
+    for (let i = 0; i < 20; i++) {
+      assert.equal((await call(post({ id: drink.id, mood }), { AI })).status, 200, mood);
+    }
+  }
+  const used = new Set(AI.calls.map(c => c.input.messages[1].content.match(/Their mood: (\w+)\./)[1]));
+  assert.deepEqual([...used].sort(), [...drink.moods].sort());
+  assert.ok(cache.store.size <= drink.moods.length * CACHE_VARIANTS, `${cache.store.size} cache entries`);
+  for (const key of cache.store.keys()) {
+    assert.ok(drink.moods.includes(key.split("/").at(-2)), key);
   }
 });
