@@ -8,6 +8,7 @@ let lastShownId = null;
 let currentCocktail = null;
 let currentMood = null;
 let phraseInterval = null;
+let phraseTimeout = null;
 let casting = false;
 
 const RUNES = ['🜀','🜂','🜄','🜔','🜛','🜚','🜻','🝔','♃','♄','☿','♆'];
@@ -82,7 +83,7 @@ function startPhraseCycle() {
 
   phraseInterval = setInterval(() => {
     el.style.opacity = '0';
-    setTimeout(() => {
+    phraseTimeout = setTimeout(() => {
       phraseIndex = (phraseIndex + 1) % PHRASES.length;
       el.textContent = PHRASES[phraseIndex];
       el.style.opacity = '1';
@@ -92,7 +93,9 @@ function startPhraseCycle() {
 
 function stopPhraseCycle() {
   clearInterval(phraseInterval);
+  clearTimeout(phraseTimeout);
   phraseInterval = null;
+  phraseTimeout = null;
   document.getElementById('rune-ring').classList.remove('spinning');
 }
 

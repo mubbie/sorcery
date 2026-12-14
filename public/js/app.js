@@ -1,7 +1,7 @@
 /* Sorcery — App entry point */
 
 import { loadCocktails } from './data.js';
-import { initRuneRing, handleCast, handleReset, handleDirectDrink } from './divination.js';
+import { initRuneRing, handleCast, handleReset, handleDirectDrink, showCastError, MENU_UNAVAILABLE } from './divination.js';
 import { summonOracle } from './oracle.js';
 
 function updateCastButton() {
@@ -39,12 +39,23 @@ initRuneRing();
 const VALID_TIERS = ['tavern', 'merchant', 'alchemist', 'archmage'];
 const VALID_MOODS = ['brooding', 'celebratory', 'contemplative', 'amorous', 'courageous', 'weary'];
 
-loadCocktails().then(cocktails => {
+// Links from elsewhere: ?drink=<id>, ?tier=&mood=, ?random=true
+async function openLink() {
   const params = new URLSearchParams(window.location.search);
 
   // Direct drink link — skip everything, show the exact drink
   const drinkId = params.get('drink');
-  if (drinkId && handleDirectDrink(cocktails, drinkId)) return;
+  if (drinkId) {
+    let cocktails;
+    try {
+      cocktails = await loadCocktails();
+    } catch (err) {
+      console.error('Failed to load cocktails:', err);
+      showCastError(MENU_UNAVAILABLE);
+      return;
+    }
+    if (handleDirectDrink(cocktails, drinkId)) return;
+  }
 
   // Random or tier+mood selection
   const random = params.get('random');
@@ -62,6 +73,12 @@ loadCocktails().then(cocktails => {
     if (tierRadio) tierRadio.checked = true;
     if (moodRadio) moodRadio.checked = true;
     updateCastButton();
+    // Casting waits for the menu and reports a failed load itself.
     handleCast();
   }
-}).catch(err => console.error('Failed to load cocktails:', err));
+}
+
+// Start loading the menu now so casting is quick; a failure is reported when
+// it is needed, and the next attempt retries.
+loadCocktails().catch(() => {});
+openLink();
