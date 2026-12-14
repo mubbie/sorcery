@@ -203,6 +203,7 @@ async function readCached(cache, key) {
 export function rateLimitKey(ip) {
   if (typeof ip !== "string" || !ip.trim()) return "unknown";
   const address = ip.trim().toLowerCase().replace(/%.*$/, "");
+  if (!address) return "unknown";
   if (!address.includes(":")) return address;
   const groups = expandIPv6(address);
   if (!groups) return address;

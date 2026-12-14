@@ -1,6 +1,6 @@
 import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import worker from "../src/worker.js";
 import * as workerModule from "../src/worker.js";
 import { MAX_BODY_BYTES, CACHE_VARIANTS, ERRORS, cleanUtterance, rateLimitKey } from "../src/oracle.js";
@@ -13,7 +13,7 @@ const MOOD = drink.moods.at(-1);
 const ORIGIN = "https://sorcery.test";
 const URL_ = ORIGIN + "/api/drunken-oracle";
 
-// In-memory stand-in for caches.default, which Node does not have.
+// In-memory stand-in for the Workers Cache API, which Node does not have.
 class MemoryCache {
   store = new Map();
   async match(req) { return this.store.get(req.url)?.clone(); }
@@ -395,6 +395,7 @@ test("rate limits IPv6 clients by their /64", async () => {
     assert.equal(rateLimitKey(ip === "undefined" ? undefined : ip), expected, ip);
   }
   assert.equal(rateLimitKey(null), "unknown");
+  assert.equal(rateLimitKey("%eth0"), "unknown");
 });
 
 test("caps uncached calls from all clients together", async () => {
